@@ -1,11 +1,11 @@
-# Partiamo dall'immagine ufficiale di Seurat compatibile con R 4.3.1
-FROM satijalab/seurat:4.4.0
+# Partiamo dall'immagine ufficiale e super stabile di R 4.3.1
+FROM rocker/rstudio:4.3.1
 
 USER root
 
 ARG PYVER=3.11.11
 
-# Installiamo le dipendenze per compilare Python e Jupyter
+# Installiamo le dipendenze per compilare Python, Jupyter e i pacchetti geometrici di Seurat
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     wget \
@@ -23,7 +23,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     liblzma-dev \
     tk-dev \
     uuid-dev \
+    libglpk-dev \
+    libxml2-dev \
+    libxt-dev \
     && rm -rf /var/lib/apt/lists/*
+
+# Installiamo Seurat. All'epoca di R 4.3.1, la versione stabile di Seurat era la 4.4.0 o la prima v5.
+# Questo comando installa automaticamente la versione corretta e compatibile.
+RUN R -e "install.packages('remotes', repos='https://cloud.r-project.org')" \
+    && R -e "install.packages('Seurat', repos='https://cloud.r-project.org')"
 
 # Compiliamo Python per l'ambiente JupyterHub del server
 RUN mkdir -p /tmp/python-src /home/python4Jup \
@@ -82,4 +90,4 @@ WORKDIR /home/jovyan
 USER jovyan
 
 ENTRYPOINT []
-CMD ["/home/python4Jup/bin/jupyterhub-singleuser", "--allow-root"]
+CMD ["/home/python4Jup/bin/jupyterhub-singleuser", "--allow-root"]", "--allow-root"]
